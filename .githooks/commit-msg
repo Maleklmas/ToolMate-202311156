@@ -1,0 +1,2 @@
+#!/bin/sh
+sh "$(git rev-parse --show-toplevel)/scripts/check-commit-msg.sh" "$(head -n1 "$1")"

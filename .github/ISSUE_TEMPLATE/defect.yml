@@ -1,0 +1,38 @@
+name: Defect report
+description: Report a defect (SQA plan v1.1, Appendix A)
+title: "[DEF] "
+labels: ["type:defect", "status:new"]
+body:
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Feature
+      options: [F1 Verification, F2 Listing, F3 Search, F4 Booking, F5 Handover, F6 Return, Toolchain / CI, Other]
+    validations: { required: true }
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: [S1 Critical, S2 Major, S3 Minor, S4 Trivial]
+    validations: { required: true }
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options: [P1, P2, P3, Not triaged yet]
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: Source }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Expected vs actual result }
+    validations: { required: true }
+  - type: input
+    id: regression
+    attributes: { label: Regression test that will prove the fix }
