@@ -2,7 +2,9 @@ name: quality
 
 on:
   push:
-    branches: [main]
+    # Run the quality checks on the protected integration branch and this
+    # individual Phase 2 submission branch.
+    branches: [main, phase2/malik-f1-f5]
   pull_request:
     branches: [main]
 
