@@ -1,0 +1,14 @@
+*                               @vwte @Maleklmas
+/src/features/search.js         @vwte @Maleklmas
+/src/features/booking.js        @vwte @Maleklmas
+/src/features/verification.js   @Maleklmas @vwte
+/src/middleware/                @Maleklmas @vwte
+/src/features/handover.js       @Maleklmas @vwte
+/src/features/listing.js        @vwte @Maleklmas
+/src/features/return.js         @vwte @Maleklmas
+/.github/                       @vwte @Maleklmas
+/Dockerfile                     @vwte @Maleklmas
+/docker-compose.yml             @vwte @Maleklmas
+/sonar-project.properties       @vwte @Maleklmas
+/tests/                         @Maleklmas @vwte
+/docs/                          @vwte @Maleklmas
