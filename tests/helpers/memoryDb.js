@@ -2,10 +2,19 @@
 
 /**
  * In-memory test double for the subset of the MongoDB driver API that
- * src/db/store.js uses. Filters are equality matches, as in the store.
+ * src/db/store.js uses. It supports equality and the $lt filter, plus $set
+ * and $inc updates used by the store.
  */
 function matches(doc, filter) {
-  return Object.entries(filter).every(([key, value]) => doc[key] === value);
+  return Object.entries(filter).every(([key, value]) => {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      return Object.entries(value).every(([operator, operand]) => {
+        if (operator === '$lt') return doc[key] < operand;
+        return false;
+      });
+    }
+    return doc[key] === value;
+  });
 }
 
 function createMemoryDb() {
@@ -29,7 +38,14 @@ function createMemoryDb() {
         },
         async updateOne(filter, update) {
           const found = docs.find((d) => matches(d, filter));
-          if (found) Object.assign(found, update.$set);
+          if (found) {
+            if (update.$set) Object.assign(found, update.$set);
+            if (update.$inc) {
+              Object.entries(update.$inc).forEach(([key, amount]) => {
+                found[key] = (found[key] || 0) + amount;
+              });
+            }
+          }
           return { matchedCount: found ? 1 : 0 };
         },
         async deleteOne(filter) {
