@@ -28,6 +28,26 @@ describe('F5 PIN Handover', () => {
     expect(after.status).toBe(423);
   });
 
+  test('concurrent wrong PIN requests never record more than 3 attempts', async () => {
+    const b = await ctx.approvedBooking();
+    const url = `/api/bookings/${b.bookingId}/handover`;
+    const responses = await Promise.all(
+      Array.from({ length: 10 }, () => request(ctx.app)
+        .post(url)
+        .set(b.owner.auth)
+        .send({ pin: wrongPin(b.pin) })),
+    );
+    const savedBooking = await ctx.store.findOne('bookings', { _id: b.bookingId });
+
+    expect(savedBooking.pinAttempts).toBe(3);
+    expect(responses.every((res) => [400, 423].includes(res.status))).toBe(true);
+    expect(responses.some((res) => res.status === 423)).toBe(true);
+
+    const correctAfterLock = await request(ctx.app).post(url)
+      .set(b.owner.auth).send({ pin: b.pin });
+    expect(correctAfterLock.status).toBe(423);
+  });
+
   test('reports attempts left after a wrong PIN', async () => {
     const b = await ctx.approvedBooking();
     const res = await request(ctx.app).post(`/api/bookings/${b.bookingId}/handover`).set(b.owner.auth).send({ pin: wrongPin(b.pin) });
