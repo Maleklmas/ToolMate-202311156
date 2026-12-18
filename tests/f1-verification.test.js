@@ -5,18 +5,18 @@ const { setup, request } = require("./helpers/setup");
 
 describe("F1 Resident Verification", () => {
   let ctx;
+
   beforeEach(() => {
     ctx = setup();
   });
 
   test("registers a resident as Pending and returns a token", async () => {
-    const res = await request(ctx.app)
-      .post("/api/users/register")
-      .send({
-        name: "Lina",
-        email: "Lina@toolmate.test",
-        houseNumber: "Villa 3",
-      });
+    const res = await request(ctx.app).post("/api/users/register").send({
+      name: "Lina",
+      email: "Lina@toolmate.test",
+      houseNumber: "Villa 3",
+    });
+
     expect(res.status).toBe(201);
     expect(res.body.status).toBe("Pending");
     expect(res.body.token).toHaveLength(48);
@@ -26,8 +26,30 @@ describe("F1 Resident Verification", () => {
     const res = await request(ctx.app)
       .post("/api/users/register")
       .send({ name: "L", email: "bad" });
+
     expect(res.status).toBe(400);
     expect(res.body.fields).toEqual(["name", "email", "houseNumber"]);
+  });
+
+  test.each([
+    ["missing @", "user.example.com"],
+    ["multiple @ characters", "user@@example.com"],
+    ["missing local part", "@example.com"],
+    ["missing domain", "user@"],
+    ["missing domain extension", "user@example"],
+    ["empty domain prefix", "user@.example"],
+    ["empty domain extension", "user@example."],
+    ["whitespace", "user name@example.com"],
+    ["excessive length", `${"a".repeat(243)}@example.com`],
+  ])("rejects invalid email: %s", async (_description, email) => {
+    const res = await request(ctx.app).post("/api/users/register").send({
+      name: "Lina",
+      email,
+      houseNumber: "Villa 3",
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.fields).toContain("email");
   });
 
   test("rejects a duplicate email with 409", async () => {
@@ -36,10 +58,13 @@ describe("F1 Resident Verification", () => {
       email: "lina@toolmate.test",
       houseNumber: "Villa 3",
     };
+
     await request(ctx.app).post("/api/users/register").send(body);
+
     const res = await request(ctx.app)
       .post("/api/users/register")
       .send({ ...body, email: "LINA@toolmate.test" });
+
     expect(res.status).toBe(409);
   });
 
@@ -89,10 +114,12 @@ describe("F1 Resident Verification", () => {
 
   test("requires a valid bearer token (401)", async () => {
     const none = await request(ctx.app).post("/api/tools").send({});
+
     const wrong = await request(ctx.app)
       .post("/api/tools")
       .set("Authorization", "Bearer nope")
       .send({});
+
     expect(none.status).toBe(401);
     expect(wrong.status).toBe(401);
   });
@@ -101,15 +128,19 @@ describe("F1 Resident Verification", () => {
     const admin = await ctx.resident({ role: "admin" });
     const resident = await ctx.resident();
     const pending = await ctx.resident({ verified: false });
+
     const denied = await request(ctx.app)
       .post(`/api/users/${pending.id}/verify`)
       .set(resident.auth);
+
     const ok = await request(ctx.app)
       .post(`/api/users/${pending.id}/verify`)
       .set(admin.auth);
+
     const missing = await request(ctx.app)
       .post("/api/users/unknown/verify")
       .set(admin.auth);
+
     expect(denied.status).toBe(403);
     expect(ok.body.status).toBe("Verified");
     expect(missing.status).toBe(404);
