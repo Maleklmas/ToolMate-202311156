@@ -1,93 +1,63 @@
-# ToolMate Phase 2 — Test Traceability Matrix
+# ToolMate Phase 2 — Test Traceability and Evidence
 
-**Repository:** `Maleklmas/ToolMate-202311156`
-**Student ID:** `202311156`
-**Owner:** Malik Sari
-**Branch:** `phase2/malik-f1-f5`
-**Phase 1 Baseline:** `b4083c7`
-**Last Updated:** 2026-12-17
+**Repository:** `Maleklmas/ToolMate-202311156`  
+**Student:** Malek Sari (`202311156`), Group 4  
+**Assigned work:** F1 Resident Verification, F5 PIN Handover, Test & Defect Lead  
+**Working branch recorded previously:** `docs/phase2-finalization`  
+**Phase 1 baseline:** `b4083c7`  
+**Last documentation review:** 2026-12-21  
+**Historical local test execution:** 2026-12-18
+
+---
 
 ## 1. Functional and Risk Traceability
 
-| Objective / Risk                                 | Metric / Acceptance Criteria                                                                   | Test ID     | Test File                       | Enforcement                                                  | Evidence                            |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ----------- | ------------------------------- | ------------------------------------------------------------ | ----------------------------------- |
-| QO-01 / QR-01 — Booking boundaries and conflicts | Valid booking periods are accepted; invalid periods and conflicting bookings are rejected.     | TC-01–TC-05 | `tests/f4-booking.test.js`      | Jest / Supertest                                             | Local test run; CI evidence pending |
-| QO-02 / QR-02 — Public search privacy            | Public search responses must not expose residents' house numbers.                              | TC-06       | `tests/f3-search.test.js`       | Jest / Supertest                                             | Local test run; CI evidence pending |
-| QO-03 / QR-05 — PIN handover security            | Handover is locked after three incorrect PIN attempts; a correct PIN must not bypass the lock. | TC-07       | `tests/f5-handover.test.js`     | Atomic database updates; Jest / Supertest                    | Local test run; CI evidence pending |
-| QO-04 — Search performance                       | P95 search latency must not exceed 500 ms with 200 listings.                                   | TC-09       | `tests/f3-search.test.js`       | Jest performance test                                        | Local test run; CI evidence pending |
-| QR-03 — Resident verification                    | Unverified residents receive HTTP 403 when accessing protected operations.                     | TC-08       | `tests/f1-verification.test.js` | Authentication and verification middleware; Jest / Supertest | Local test run; CI evidence pending |
-| QO-06 — Listing validation                       | Invalid tool listings are rejected with HTTP 400.                                              | TC-10       | `tests/f2-listing.test.js`      | Jest / Supertest                                             | Local test run; CI evidence pending |
-| QO-07 — Return inspection                        | Valid returns are recorded; damaged returns require an inspection note.                        | TC-11       | `tests/f6-return.test.js`       | Jest / Supertest                                             | Local test run; CI evidence pending |
+| Objective / Risk | Acceptance Criteria | Test and Implementation | Evidence |
+|---|---|---|---|
+| QR-03 / F1 — Resident Verification | Authenticated but unverified residents receive HTTP 403 for protected F2–F6 operations. | TC-08, `tests/f1-verification.test.js`; `src/middleware/auth.js` (`requireVerified`); `src/app.js`. | Local test result recorded as PASS on 2026-12-18. TC-08 covers F2, F4, F5, and F6. Related commits: `ca37557` and `b0bd179`. See E05. |
+| QO-03 / QR-05 / F5 — PIN Handover | Exact four-digit PIN is required. The third incorrect attempt locks the operation, and subsequent attempts return HTTP 423. | TC-07, `tests/f5-handover.test.js`; `src/features/handover.js`. | Local test result recorded as PASS on 2026-12-18. Atomic handling change recorded in `b1fe85a`. See E06. |
+| QO-01 / QR-01 — Booking | Booking boundary and conflict rules work as specified. | TC-01–TC-05, `tests/f4-booking.test.js`. | Local test results recorded as PASS on 2026-12-18. |
+| QO-02 / QR-02 — Public Search Privacy | Public search responses do not disclose a resident's house number. | TC-06, `tests/f3-search.test.js`. | Local test result recorded as PASS on 2026-12-18. |
+| QO-04 — Search Performance | P95 search latency is no more than 500 ms for 200 listings. | TC-09, `tests/f3-search.test.js`. | Local test result recorded as PASS on 2026-12-18. Preserve the actual test output as evidence for the measured result. |
+| QO-06 — Listing Validation | An invalid tool listing is rejected with HTTP 400. | TC-10, `tests/f2-listing.test.js`. | Local test result recorded as PASS on 2026-12-18. |
+| QO-07 — Return Inspection | A valid return is recorded; a damaged return requires a note. | TC-11, `tests/f6-return.test.js`. | Local test result recorded as PASS on 2026-12-18. |
 
-**TC-08 scope:** The test checks representative protected operations in F2 Listing, F4 Booking, F5 Handover and F6 Return. Public F3 GET search remains accessible without resident verification, consistent with its public-search requirement.
+Public F3 `GET` search intentionally remains unprotected.
+This is a design decision for public tool discovery; private resident
+information must remain excluded from the response.
 
-## 2. Cross-Project Quality Objectives and Risks
+The PASS results in this section are the historical local results
+recorded on 2026-12-18. They should not be described as a new test
+execution unless the tests are run again.
 
-| Objective / Risk                   | Metric / Target                                                                                         | Enforcement Tool                     | Evidence                                                              |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------- |
-| QO-05 / QR-04 — Code quality       | Line coverage ≥ 80%; code duplication ≤ 3%; Maintainability A; Reliability A; complexity ≤ 10.          | Jest, SonarQube, ESLint              | Local coverage and lint results available; SonarQube evidence pending |
-| QR-06 — Dependency security        | No new high or critical dependency vulnerabilities.                                                     | GitHub Dependency Review, Dependabot | Pending                                                               |
-| QO-08 / QR-07 — Container security | Container health checks pass; zero fixable critical vulnerabilities.                                    | Docker Compose, Trivy                | Pending                                                               |
-| QR-08 — Repository protection      | Direct pushes to protected branches are prevented; pull requests require at least one approving review. | GitHub branch protection, CODEOWNERS | Pending                                                               |
-| QR-09 — Secret protection          | No secrets committed to the repository.                                                                 | GitHub secret scanning, `.gitignore` | Pending                                                               |
-| QR-10 — Injection security         | No unresolved injection vulnerabilities.                                                                | Input validation, SonarQube          | Pending                                                               |
+---
 
-## 3. Latest Local Test Execution Results
+## 2. Cross-Project Quality Traceability
 
-The following results were obtained after the F1 TC-08 expansion and F5 implementation.
+| Objective / Risk | Target / Mechanism | Current Evidence and Status |
+|---|---|---|
+| QO-05 / QR-04 — Code Quality | Jest line coverage >=80%; branch coverage >=70%; SonarQube coverage >=80%; duplicated lines <=3%; required ratings A. | Historical Jest local results are recorded in Section 3. SonarQube was inspected on 2026-12-21 and showed Quality Gate PASSED, Reliability A, Security A, Maintainability A, hotspots reviewed 96.4%, coverage 0.0%, and duplications 0.0%. The SonarQube coverage target and 100% hotspot-review target are NOT VERIFIED. See E03 and `docs/sonarqube-config.md`. |
+| QO-08 / QR-07 — Containerization and Availability | Docker Compose stack, API health endpoint, service health checks, persistent volumes, and Trivy image scanning. | Docker Compose services and API health were captured in E01 and E02. These screenshots are evidence of the locally inspected stack and API health response. |
+| QR-06 — Dependency Security | Dependabot and `npm audit --audit-level=high` in the PR workflow. | Replacement recorded in `d8c296e`. Local audit on 2026-12-18 found 18 moderate vulnerabilities and no high or critical vulnerabilities. No dependency change was made as a result of that audit. |
+| QR-08 / QR-09 — Repository Controls | CODEOWNERS, pull request templates, change request templates, commit convention, ignored `.env`, and Actions secret references. | Repository files were verified locally. Ruleset enforcement and GitHub secret scanning are NOT VERIFIED unless confirmed in the GitHub UI. |
 
-| Metric             |  Result |
-| ------------------ | ------: |
-| Test suites passed |   7 / 7 |
-| Tests passed       | 37 / 37 |
-| Statement coverage |  97.02% |
-| Branch coverage    |  93.97% |
-| Function coverage  |  98.48% |
-| Line coverage      |  97.45% |
-| ESLint             |  Passed |
-| `git diff --check` |  Passed |
+### Important Quality Interpretation
 
-**Commands executed:**
+Jest coverage and SonarQube coverage are separate measurements.
 
-```bash
-npm run lint
-npm run test:ci
-```
+The historical local Jest coverage results do not prove that SonarQube
+successfully imported `coverage/lcov.info`.
 
-**Execution date:** 2026-12-17
+A passing SonarQube Quality Gate does not independently prove that
+the configured coverage and hotspot thresholds are achieved.
 
-These are local execution results. They must not be presented as GitHub Actions or SonarQube results.
+---
 
-## 4. Evidence Register
+## 3. Current Recorded Local Verification Results
 
-Evidence should be linked here after the corresponding workflow, scan, or review has actually been completed.
+The following commands were recorded as executed on 2026-12-18:
 
-| Evidence Item                          | Status            |
-| -------------------------------------- | ----------------- |
-| Local Jest test execution and coverage | Available locally |
-| Local ESLint execution                 | Passed            |
-| GitHub Actions build-and-test          | Pending           |
-| SonarQube analysis and quality gate    | Pending           |
-| Docker image build                     | Pending           |
-| Trivy container scan                   | Pending           |
-| Dependency review                      | Pending           |
-| Pull request and approving review      | Pending           |
-| Repository protection verification     | Pending           |
-
-## 5. Change Control
-
-| Change Request | Description                                                        | Status                                         |
-| -------------- | ------------------------------------------------------------------ | ---------------------------------------------- |
-| CR-01          | Reassign feature ownership according to implementation difficulty. | Applied in the Phase 2 feature split           |
-| CR-02          | Add TC-08 for QR-03 resident verification middleware.              | Implemented in `tests/f1-verification.test.js` |
-| CR-03          | Add TC-09 for QO-04 search performance.                            | Test present in `tests/f3-search.test.js`      |
-| CR-04          | Add QO-06 and TC-10 for F2 Listing.                                | Test present in `tests/f2-listing.test.js`     |
-| CR-05          | Add QO-07 and TC-11 for F6 Return.                                 | Test present in `tests/f6-return.test.js`      |
-
-## 6. Maintenance Notes
-
-- Update this matrix whenever a requirement, risk, test, or enforcement mechanism changes.
-- Keep test IDs consistent with the approved SQA plan and Phase 2 change requests.
-- Replace pending evidence entries with actual links to CI runs, quality reports, scans, pull requests, and reviews.
-- Do not mark a quality objective as achieved solely because its configuration exists; verify the corresponding execution result.
-- Keep the matrix specific to the individual Phase 2 implementation in this repository.
+```powershell
+npm.cmd run lint
+npm.cmd run test:ci
+git diff --check
